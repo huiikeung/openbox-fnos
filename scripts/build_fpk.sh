@@ -854,12 +854,21 @@ PYEOF
     chmod -R a+rX "$stage/app"
 
     # 5. fnpack build ──────────────────────────────────────────────────────
+    #    fnpack 1.3.3 起强制开发者签名（证书经 fnpack cert import 导入，存
+    #    ~/.config/fnpack/）。证书丢失时可用 FPK_NOSIGN=1 打未签名包（本机
+    #    调试装机能用；对外发布必须签名）。证书丢失时脚本自动回退 nosign
+    #    并明确警告。
     echo "[5/6] fnpack build ..."
     local outfpk="${OUT_DIR}/${APPNAME}-${VERSION}-${arch}.fpk"
     rm -f "$outfpk"
+    local sign_args=()
+    if [ "${FPK_NOSIGN:-0}" = "1" ] || fnpack cert status 2>/dev/null | grep -q 'not configured'; then
+        sign_args=(--nosign)
+        echo "    ⚠ 未签名打包（FPK_NOSIGN=1 或开发者证书未配置）——仅本机调试用，对外发布需先 fnpack cert import" >&2
+    fi
     ( cd "${BUILD_DIR}/out-${arch}" 2>/dev/null || { mkdir -p "${BUILD_DIR}/out-${arch}"; cd "${BUILD_DIR}/out-${arch}"; }
       rm -f "${APPNAME}.fpk"
-      fnpack build --directory "$stage" )
+      fnpack build "${sign_args[@]}" --directory "$stage" )
     mv -f "${BUILD_DIR}/out-${arch}/${APPNAME}.fpk" "$outfpk"
 
     # 6. 验证 ──────────────────────────────────────────────────────────────

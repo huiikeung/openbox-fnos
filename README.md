@@ -34,7 +34,7 @@ IP 转发等系统层动作，与上游 Debian 版逐函数一致）；面板由
 ### 方式二：命令行（本机验证过）
 
 ```bash
-appcenter-cli install-fpk /path/to/fnnas.openbox-0.1.331-x64.fpk
+appcenter-cli install-fpk /path/to/fnnas.openbox-0.1.332-x64.fpk
 appcenter-cli start fnnas.openbox
 appcenter-cli status fnnas.openbox
 ```
@@ -52,7 +52,7 @@ appcenter-cli status fnnas.openbox
 
 # 指定版本 / 只构建一个架构 / 换上游版本
 ./scripts/build_fpk.sh 0.1.303 x64
-OPENBOX_TAG=v0.1.487 ./scripts/build_fpk.sh 0.1.331
+OPENBOX_TAG=v0.1.507 ./scripts/build_fpk.sh 0.1.332
 ```
 
 构建流程：下载上游发布包（SHA256 校验）→ 用 nodejs.org 官方 glibc Node 替换包内 musl 版
@@ -203,6 +203,20 @@ cat   /vol1/@appdata/fnnas.openbox/openbox.log            # fnOS 安装/服务�
 
 ## ✅ 真机验证记录（fnOS x86_64 / Debian 12）
 
+- [x] 升级至上游 v0.1.507（fpk 0.1.331→0.1.332，`OPENBOX_TAG=v0.1.507`）：uninstall 保留数据 + 重装
+      后数据原样保留（app_storage 121 行，旧密码可直接登录）；meta.json=v0.1.507、**sing-box
+      1.14.4-openbox-66 + Mihomo v1.19.34-openbox.27**（装机实测确认）、Geo 2026-11-30（快照
+      92c963c4）。上游 v0.1.488–497 发布说明已被清理（源码期间几乎无变化，为资产迭代）。
+      上游主要变更（498–507）：节点评分与业务优选持久化落盘 SQLite（重启保留、自动合并增量）；
+      节点浮层新增「解锁」检测页签（6 项流媒体 + 6 项 AI 及区域，506/507）；订阅「登录」模式兼容
+      Bearer 令牌（#504）与 nut-bridge 协议桥接托管（506）；默认内容过滤更新为 YouTube/今日头条/
+      知乎三份离线快照（503）；修复负载均衡多活业务优选与冷启动防劫持（#1018）、「测速跟不上」
+      误报（500）、直连节点误判超时（505）；手动策略组测速只测当前选中节点（505）；自定义 FakeIP
+      之后多项交互与表格优化。**签名事件**：fnpack 升级 1.3.3 后强制开发者签名，本机证书存储被清
+      空（cert status missing，系统无留档）——build_fpk.sh 新增 FPK_NOSIGN=1 回退（自动检测证书缺
+      失时 nosign 并警告）；本批 fpk 为未签名包（仅本机调试用，对外分发待证书补签）。实测：面板
+      API 部署 ok:true；fnoscf API 经前置代理 200；SS 局域网代理 https 204/http 200；ctl running、
+      TUN up、autostart 在位；数据原样保留
 - [x] 升级至上游 v0.1.487（fpk 0.1.330→0.1.331，`OPENBOX_TAG=v0.1.487`，**纯 Go 面板时代**）：
       uninstall 保留数据 + 重装后数据原样保留（app_storage 118 行，旧密码可直接登录）；meta.json=v0.1.487
       （panelRuntime=go-static）、**sing-box 1.14.4-openbox-60 + Mihomo v1.19.34-openbox.22**（装机实测
