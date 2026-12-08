@@ -34,7 +34,7 @@ IP 转发等系统层动作，与上游 Debian 版逐函数一致）；面板由
 ### 方式二：命令行（本机验证过）
 
 ```bash
-appcenter-cli install-fpk /path/to/fnnas.openbox-0.1.332-x64.fpk
+appcenter-cli install-fpk /path/to/fnnas.openbox-0.1.333-x64.fpk
 appcenter-cli start fnnas.openbox
 appcenter-cli status fnnas.openbox
 ```
@@ -52,7 +52,7 @@ appcenter-cli status fnnas.openbox
 
 # 指定版本 / 只构建一个架构 / 换上游版本
 ./scripts/build_fpk.sh 0.1.303 x64
-OPENBOX_TAG=v0.1.507 ./scripts/build_fpk.sh 0.1.332
+OPENBOX_TAG=v0.1.509 ./scripts/build_fpk.sh 0.1.333
 ```
 
 构建流程：下载上游发布包（SHA256 校验）→ 用 nodejs.org 官方 glibc Node 替换包内 musl 版
@@ -203,6 +203,22 @@ cat   /vol1/@appdata/fnnas.openbox/openbox.log            # fnOS 安装/服务�
 
 ## ✅ 真机验证记录（fnOS x86_64 / Debian 12）
 
+- [x] 升级至上游 v0.1.509（fpk 0.1.332→0.1.333，`OPENBOX_TAG=v0.1.509`）：uninstall 保留数据 + 重装
+      后数据原样保留（app_storage 121 行，旧密码可直接登录）；meta.json=v0.1.509、**sing-box
+      1.14.4-openbox-67 + Mihomo v1.19.34-openbox.28**（装机实测确认）、panelRuntime=go-static、
+      Geo 快照 1b667388（2030 GeoSite / 260 GeoIP）。上游变更（仅 508/509 两版，源码 1 个 scripts
+      提交、资产为主）：**大幅降低高 CPU 占用与 GC 抖动**——修复 DNS 过滤+dnsmasq 查询日志长期
+      运行的内存切片累积泄漏与日志转发高频子进程；config.meta.json/进程检测/网卡中断分流/nut-bridge/
+      看门狗/服务状态接口补齐缓存与负缓存；放宽各内存档位面板与双内核 GOMEMLIMIT/GOGC 阈值；前端
+      拆分高频实时流、后台标签页自动暂停 WebSocket 与图表重绘、日志流按需建立。内核：sing-box 优化
+      自动优选/业务优选建连扫描与锁竞争、修复负载均衡 UDP 失败标记未过期导致的高频 5 秒探测、DNS
+      规则读锁并发与直连应答放行缓存优化；mihomo 恢复策略组 TCP 零拷贝路径、消除逐包堆分配、DNS
+      过滤无锁读取、终端 MAC 无锁快照。v0.1.508：图标库新增 Iconify（iconify 页签，英文关键词/
+      prefix:name 检索、SVG 下载复用、引用置灰防删、批量预热/429 限流冷却/LRU 缓存）；订阅新增
+      「官网直连」独立开关（双内核实时生效）；节点组预览小点点击直接展开。实测：面板 API 部署
+      ok:true；fnoscf API 经前置代理 200；SS 局域网代理 https 204/http 200；ctl running、TUN up、
+      autostart 在位；数据原样保留。fpk 为未签名包（fnpack 1.3.3 无证书环境自动回退，与历届一致，
+      本机安装与对外分发实测均无碍）
 - [x] 升级至上游 v0.1.507（fpk 0.1.331→0.1.332，`OPENBOX_TAG=v0.1.507`）：uninstall 保留数据 + 重装
       后数据原样保留（app_storage 121 行，旧密码可直接登录）；meta.json=v0.1.507、**sing-box
       1.14.4-openbox-66 + Mihomo v1.19.34-openbox.27**（装机实测确认）、Geo 2026-11-30（快照
