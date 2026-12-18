@@ -34,7 +34,7 @@ IP 转发等系统层动作，与上游 Debian 版逐函数一致）；面板由
 ### 方式二：命令行（本机验证过）
 
 ```bash
-appcenter-cli install-fpk /path/to/fnnas.openbox-0.1.333-x64.fpk
+appcenter-cli install-fpk /path/to/fnnas.openbox-0.1.334-x64.fpk
 appcenter-cli start fnnas.openbox
 appcenter-cli status fnnas.openbox
 ```
@@ -52,7 +52,7 @@ appcenter-cli status fnnas.openbox
 
 # 指定版本 / 只构建一个架构 / 换上游版本
 ./scripts/build_fpk.sh 0.1.303 x64
-OPENBOX_TAG=v0.1.509 ./scripts/build_fpk.sh 0.1.333
+OPENBOX_TAG=v0.1.518 ./scripts/build_fpk.sh 0.1.334
 ```
 
 构建流程：下载上游发布包（SHA256 校验）→ 用 nodejs.org 官方 glibc Node 替换包内 musl 版
@@ -203,6 +203,22 @@ cat   /vol1/@appdata/fnnas.openbox/openbox.log            # fnOS 安装/服务�
 
 ## ✅ 真机验证记录（fnOS x86_64 / Debian 12）
 
+- [x] 升级至上游 v0.1.518（fpk 0.1.333→0.1.334，`OPENBOX_TAG=v0.1.518`）：uninstall 保留数据 + 重装
+      后数据原样保留（app_storage 123 行，旧密码可直接登录；+2 行为新版多 WAN/API 密钥配置）；
+      meta.json=v0.1.518、**sing-box 1.14.4-openbox-71 + Mihomo v1.19.34-openbox.31**（装机实测
+      确认）、panelRuntime=go-static、Geo 快照 d1d2d9e3（2026-12-17，2039 GeoSite / 261 GeoIP）。
+      上游变更（510–518，源码 11 个 scripts/docs 提交、资产为主）：新建/编辑订阅弹窗实时进度展示与
+      过期预览自动取消；多地址订阅容错（部分失败保留可用节点）；修复关闭 IPv6 时节点域名不可达
+      （prefer_ipv4 回退）；TLS server_name 尾部 :端口 自动清洗（SNI 校验失败修复）；部署/跨内核
+      切换后自动刷新 DNS 缓存；**多 WAN 出口管理**（候选出口/自动故障切换/策略路由归属隔离）；
+      订阅刷新串行化与多 WAN 测速排队；目标分流解锁能力匹配（Fail-Closed）；修复 514 目标分流页面
+      空白（#1107、#1110）与双内核 nftables userdata 崩溃隐患；热应用/节点选择/原子回滚可靠性加固
+      （杜绝 Fail-Open）；**全新「API 密钥与权限组」管理**（16 模块细粒度权限矩阵、审计日志、SSRF
+      强化与敏感接口隔离）；策略穿透默认收起；**放宽内网/局域网地址访问限制**（订阅拉取/内容过滤/
+      测速/URL 诊断不再拦截私有 IP——局域网自建订阅可直接接入）。实测：面板 API 部署 ok:true；
+      fnoscf API 经前置代理 200；SS 局域网代理 https 204/http 200；ctl running、TUN up、autostart
+      在位；数据原样保留（未签名包延续，安装无碍）。排障记录：首次构建因 Harness 重启中断留下半截
+      下载缓存（11MB vs 60MB+），SHA256 校验失败拦截——删缓存重下后通过（校验机制起到应有作用）
 - [x] 升级至上游 v0.1.509（fpk 0.1.332→0.1.333，`OPENBOX_TAG=v0.1.509`）：uninstall 保留数据 + 重装
       后数据原样保留（app_storage 121 行，旧密码可直接登录）；meta.json=v0.1.509、**sing-box
       1.14.4-openbox-67 + Mihomo v1.19.34-openbox.28**（装机实测确认）、panelRuntime=go-static、
