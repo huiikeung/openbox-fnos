@@ -34,7 +34,7 @@ IP 转发等系统层动作，与上游 Debian 版逐函数一致）；面板由
 ### 方式二：命令行（本机验证过）
 
 ```bash
-appcenter-cli install-fpk /path/to/fnnas.openbox-0.1.334-x64.fpk
+appcenter-cli install-fpk /path/to/fnnas.openbox-0.1.335-x64.fpk
 appcenter-cli start fnnas.openbox
 appcenter-cli status fnnas.openbox
 ```
@@ -52,7 +52,7 @@ appcenter-cli status fnnas.openbox
 
 # 指定版本 / 只构建一个架构 / 换上游版本
 ./scripts/build_fpk.sh 0.1.303 x64
-OPENBOX_TAG=v0.1.518 ./scripts/build_fpk.sh 0.1.334
+OPENBOX_TAG=v0.1.529 ./scripts/build_fpk.sh 0.1.335
 ```
 
 构建流程：下载上游发布包（SHA256 校验）→ 用 nodejs.org 官方 glibc Node 替换包内 musl 版
@@ -203,6 +203,26 @@ cat   /vol1/@appdata/fnnas.openbox/openbox.log            # fnOS 安装/服务�
 
 ## ✅ 真机验证记录（fnOS x86_64 / Debian 12）
 
+- [x] 升级至上游 v0.1.529（fpk 0.1.334→0.1.335，`OPENBOX_TAG=v0.1.529`）：uninstall 保留数据 + 重装
+      后数据原样保留（app_storage 125 行，+2 行为新版配置；旧密码可直接登录）；meta.json=v0.1.529、
+      **sing-box 1.14.11-openbox-78 + Mihomo v1.19.36-openbox.37**（装机实测确认，双内核大版本
+      升级）、panelRuntime=go-static、releaseVerifier=ed25519-v1、Geo 快照 3140c6bc（2026-12-30，
+      2064 GeoSite / 261 GeoIP）。上游变更（519–529，v0.1.519 release 已被上游删除；源码 10 个
+      scripts/docs 提交、资产为主）：修复故障转移手动页签切换（#1115、#1121）、WireGuard 分享
+      链接解析与非本机私网 CIDR 分流（#1116）、旁路由 UDP/ICMP 重定向；修复面板高 CPU 与磁盘
+      写放大（多 WAN Netlink 死循环、延迟历史异步防抖、SQLite 页缓存 8MiB+WAL、WS 广播复用）
+      与 DNS 缓存残留；选节点稳定性与低内存优化；统一圆角；ChatGPT 解锁检测修复；停用订阅隐藏；
+      「改分流」连通性测试；**v0.1.527 起启用官方 Ed25519 发布签名校验**（`releaseVerifier=ed25519-v1`，
+      面向上游更新脚本，fnOS 走应用中心整包安装不受影响）、新增「实测浏览器 (AnGe-Chrome)」工作台、
+      密码框真实位数密文显示；v0.1.529 移动端检测浮窗/协议胶囊等。**fnOS 测试适配要点**：
+      ①`openbox-panel password` 不再显示旧密码（v0.1.527 起安全加固）——`open-box password` 输出
+      提示文本，面板 API 登录无法再用脚本取密码；②面板 API 新增同源 CSRF 校验（无 Origin 头
+      登录返回 403 INVALID_REQUEST「跨源请求已被拒绝」）；③触发部署改用 Go 面板 CLI
+      `openbox-panel deploy sing-box`（须带真实 ROOT：`OPENBOX_ROOT=/vol1/@appcenter/fnnas.openbox`，
+      经 `/var/apps/fnnas.openbox/target` 符号链接路径调用会被新版「第三方 sing-box 冲突检测」把
+      本包内核误判为第三方并拒绝启动）。实测：`openbox-panel deploy sing-box` ok:true 12.9s；SS
+      局域网代理 https 204/http 200；fnoscf API 经前置代理 200；ctl running、TUN up、autostart 在位；
+      数据原样保留（未签名包延续，安装无碍）
 - [x] 升级至上游 v0.1.518（fpk 0.1.333→0.1.334，`OPENBOX_TAG=v0.1.518`）：uninstall 保留数据 + 重装
       后数据原样保留（app_storage 123 行，旧密码可直接登录；+2 行为新版多 WAN/API 密钥配置）；
       meta.json=v0.1.518、**sing-box 1.14.4-openbox-71 + Mihomo v1.19.34-openbox.31**（装机实测
